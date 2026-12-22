@@ -42,8 +42,8 @@ export function TrialCountdownBanner({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm">
         <div className="flex items-center gap-2.5 text-emerald-300">
           <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-          <span className="font-semibold">ACESSO ATIVADO</span>
-          <span className="text-emerald-200/80">— Sua conta está liberada definitivamente.</span>
+          <span className="font-bold">ACESSO VITALÍCIO ATIVADO</span>
+          <span className="text-emerald-200/80">— Painel liberado para uso sem interrupções.</span>
         </div>
       </div>
     );
