@@ -12,30 +12,30 @@ import {
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-white to-emerald-50 text-slate-900">
+    <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <img
               src="/brand-logo.png"
               alt="Seu Atendimento Automático"
-              className="h-16 w-auto object-contain"
+              className="h-16 w-auto object-contain mix-blend-lighten"
             />
-            <span className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-              Seu Atendimento <span className="text-emerald-600">Automático</span>
+            <span className="text-base font-bold tracking-tight text-white sm:text-lg">
+              Seu Atendimento <span className="text-emerald-400">Automático</span>
             </span>
           </div>
           <nav className="flex items-center gap-3">
             <Link
               href="/login"
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
             >
               Entrar
             </Link>
             <Link
               href="/cadastro"
-              className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition hover:bg-emerald-600"
+              className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-md shadow-emerald-500/20 transition hover:bg-emerald-400"
             >
               COMEÇAR MEU TESTE GRÁTIS
             </Link>
@@ -45,17 +45,18 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-500/15 via-slate-950 to-slate-950" />
         <div className="relative mx-auto max-w-5xl text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-4 py-1.5 text-xs font-semibold text-sky-700">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300">
             <Sparkles className="h-3.5 w-3.5" />
             Atendimento Humanizado com Inteligência Artificial no WhatsApp
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
             Seu negócio atendendo clientes no WhatsApp{" "}
-            <span className="text-emerald-600">24 horas por dia</span>, de forma
+            <span className="text-emerald-400">24 horas por dia</span>, de forma
             natural e humanizada.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600">
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">
             Ideal para clínicas, salões, barbearias, restaurantes, lojas, oficinas,
             imobiliárias e prestadores de serviços. Configure seu agente em minutos,
             conecte seu WhatsApp e teste grátis por 12 horas.
