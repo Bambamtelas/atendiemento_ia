@@ -51,7 +51,7 @@ export default function LoginPage() {
       <div className="mx-auto w-full max-w-md">
         <Link href="/" className="mb-6 flex items-center justify-center">
           <img
-            src="/logo.png"
+            src="/brand-logo.png"
             alt="Seu Atendimento Automático"
             className="h-28 w-auto object-contain"
           />

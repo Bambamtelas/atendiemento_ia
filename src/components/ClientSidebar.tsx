@@ -45,7 +45,7 @@ export function ClientSidebar({ tenantName }: { tenantName: string }) {
         <div className="border-b border-slate-800 p-5">
           <Link href="/dashboard" className="flex items-center gap-2.5">
             <img
-              src="/logo.png"
+              src="/brand-logo.png"
               alt="Seu Atendimento Automático"
               className="h-10 w-auto shrink-0 object-contain"
             />
