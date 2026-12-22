@@ -188,12 +188,17 @@ export async function POST(req: NextRequest) {
     );
 
     const connected = res.ok;
+    let detail = "";
+    if (!connected) {
+      const errJson = await res.json().catch(() => null);
+      detail = errJson?.error?.message ? ` — ${errJson.error.message}` : "";
+    }
     const message =
       res.status === 429
         ? "Limite gratuito da API Gemini atingido no momento."
         : connected
           ? `Conectado com sucesso ao modelo ${model}!`
-          : `Falha na conexão com Gemini (HTTP ${res.status}). Verifique a chave e o modelo.`;
+          : `Falha na conexão com Gemini (HTTP ${res.status})${detail}`;
 
     await admin
       .from("platform_integrations")
