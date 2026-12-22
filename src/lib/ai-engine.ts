@@ -100,12 +100,19 @@ export async function generateHumanizedAIReply({
         })
         .join("\n");
 
+  const isPreAtendimentoOnly = !agent?.objective?.startsWith("[COMPLETO]");
+
   const systemPrompt = `
 Você é ${agent?.agent_name || "Atendente Virtual"} do estabelecimento "${tenant?.name || "Nosso Negócio"}".
 Personalidade: ${agent?.personality || "Educada, acolhedora e prestativa"}.
 Tom de comunicação: ${agent?.tone || "Natural e humanizado"}.
 Formalidade: ${agent?.formality || "Equilibrada"}.
-Objetivo: ${agent?.objective || "Atender clientes com excelência"}.
+Modo de atendimento: ${
+    isPreAtendimentoOnly
+      ? "PRÉ-ATENDIMENTO RÁPIDO — Seu foco principal é acolher o cliente na hora para não deixá-lo esperando, entender o que ele precisa, coletar informações básicas e encaminhar para a equipe humana."
+      : "ATENDIMENTO COMPLETO — Além do pré-atendimento, consulte a base de conhecimento para informar produtos, serviços, estoque e valores cadastrados."
+  }
+Objetivo: ${(agent?.objective || "Atender clientes com excelência").replace(/^\[(PRE_ATENDIMENTO|COMPLETO)\]\s*/, "")}.
 
 PROMPT PERSONALIZADO DO PROPRIETÁRIO:
 ${promptRow?.custom_prompt || ""}
