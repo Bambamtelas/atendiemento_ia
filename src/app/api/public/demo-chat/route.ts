@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       demoRateLimit.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
     }
 
-    const { businessName, message } = await req.json();
+    const { businessName, message, history } = await req.json();
     if (!businessName || !message) {
       return NextResponse.json({ error: "Informe o nome do negócio e a mensagem." }, { status: 400 });
     }
@@ -39,7 +39,19 @@ export async function POST(req: NextRequest) {
     const systemPrompt = `Você é a atendente virtual do estabelecimento "${String(businessName).slice(0, 80)}".
 Responda em português brasileiro de forma curta, natural, educada e humanizada (máximo 2 frases curtas), como uma atendente real no WhatsApp.
 Não use menus numéricos ("Digite 1..."). Use emojis moderadamente.
-Esta é uma simulação demonstrativa para o dono do negócio ver como você atende os clientes dele.`;
+Esta é uma simulação demonstrativa para o dono do negócio ver como você atende os clientes dele:
+- Mantenha o contexto das mensagens anteriores da conversa.
+- Se o cliente perguntar o preço ou valor de um produto/serviço, informe um valor simbólico realista (ex: R$ 12,90, R$ 35,00) e siga o atendimento normalmente (perguntando se deseja entrega, agendamento, etc.).`;
+
+    const historyList = Array.isArray(history)
+      ? history
+          .filter((h: { role?: string; text?: string }) => h.text)
+          .slice(-8)
+          .map((h: { role?: string; text?: string }) => ({
+            role: h.role === "client" ? "user" : "model",
+            parts: [{ text: String(h.text).slice(0, 300) }],
+          }))
+      : [];
 
     if (provider === "gemini" && geminiKey) {
       let model = aiIntegration?.config?.gemini_model || "gemini-3.5-flash-lite";
@@ -53,7 +65,7 @@ Esta é uma simulação demonstrativa para o dono do negócio ver como você ate
           signal: AbortSignal.timeout(15000),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: String(message).slice(0, 300) }] }],
+            contents: [...historyList, { role: "user", parts: [{ text: String(message).slice(0, 300) }] }],
             generationConfig: { temperature: 0.7, maxOutputTokens: 1024 },
           }),
         }

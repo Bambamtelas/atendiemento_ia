@@ -27,7 +27,11 @@ export function LandingDemoSimulator() {
       const res = await fetch("/api/public/demo-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ businessName: businessName.trim(), message: msg }),
+        body: JSON.stringify({
+          businessName: businessName.trim(),
+          message: msg,
+          history: messages.slice(-8),
+        }),
       });
       const data = await res.json();
       setMessages((prev) => [
