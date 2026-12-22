@@ -41,19 +41,19 @@ export function ClientSidebar({ tenantName }: { tenantName: string }) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="border-b border-slate-200 p-5">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900/70 lg:flex">
+        <div className="border-b border-slate-800 p-5">
           <Link href="/dashboard" className="flex items-center gap-2.5">
             <img
               src="/brand-logo.png"
               alt="Seu Atendimento Automático"
-              className="h-14 w-auto shrink-0 object-contain"
+              className="h-14 w-auto shrink-0 object-contain mix-blend-lighten"
             />
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-slate-900">
-                Seu Atendimento <span className="text-emerald-600">Automático</span>
+              <p className="truncate text-xs font-bold text-white">
+                Seu Atendimento <span className="text-emerald-400">Automático</span>
               </p>
-              <p className="truncate text-[11px] text-slate-500">{tenantName}</p>
+              <p className="truncate text-[11px] text-slate-400">{tenantName}</p>
             </div>
           </Link>
         </div>
@@ -71,8 +71,8 @@ export function ClientSidebar({ tenantName }: { tenantName: string }) {
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
                   active
-                    ? "bg-sky-50 text-sky-700 font-semibold"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-emerald-500/15 text-emerald-400"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
                 )}
               >
                 <item.icon className="h-4 w-4 shrink-0" />
@@ -82,10 +82,10 @@ export function ClientSidebar({ tenantName }: { tenantName: string }) {
           })}
         </nav>
 
-        <div className="border-t border-slate-200 p-3">
+        <div className="border-t border-slate-800 p-3">
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-slate-800 hover:text-red-300"
           >
             <LogOut className="h-4 w-4" />
             Sair

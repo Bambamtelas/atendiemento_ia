@@ -33,10 +33,10 @@ export default async function DashboardLayout({
   const activationPrice = Number(pricingRow?.value?.activation_price ?? 69.9);
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-slate-950 text-slate-100">
       <ClientSidebar tenantName={access.tenantName || "Meu Estabelecimento"} />
       <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
-        <div className="border-b border-slate-200 bg-white/80 p-4 backdrop-blur-sm sm:px-6">
+        <div className="border-b border-slate-800/80 bg-slate-950/70 p-4 sm:px-6">
           <TrialCountdownBanner
             reason={access.reason}
             serverNow={access.serverNow}
