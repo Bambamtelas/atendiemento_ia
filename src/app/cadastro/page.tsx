@@ -67,7 +67,7 @@ export default function CadastroPage() {
           <img
             src="/brand-logo.png"
             alt="Seu Atendimento Automático"
-            className="h-28 w-auto object-contain"
+            className="h-28 w-auto object-contain mix-blend-lighten"
           />
         </Link>
 
