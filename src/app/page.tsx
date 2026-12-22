@@ -16,12 +16,14 @@ export default function LandingPage() {
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20">
-              <Bot className="h-5 w-5" />
-            </div>
-            <span className="text-lg font-bold tracking-tight text-white">
-              Atende<span className="text-emerald-400">IA</span>
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo.png"
+              alt="Seu Atendimento Automático"
+              className="h-11 w-auto object-contain"
+            />
+            <span className="text-base font-bold tracking-tight text-white sm:text-lg">
+              Seu Atendimento <span className="text-emerald-400">Automático</span>
             </span>
           </div>
           <nav className="flex items-center gap-3">
@@ -163,7 +165,7 @@ export default function LandingPage() {
       </section>
 
       <footer className="border-t border-slate-800/80 py-8 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} AtendeIA — Atendimento Automático Humanizado com IA pelo WhatsApp.
+        © {new Date().getFullYear()} Seu Atendimento Automático — Atendimento Humanizado com IA pelo WhatsApp.
       </footer>
     </div>
   );
