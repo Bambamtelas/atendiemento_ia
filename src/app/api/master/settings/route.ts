@@ -180,6 +180,7 @@ export async function POST(req: NextRequest) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: "Responda apenas: OK" }] }],
           generationConfig: { maxOutputTokens: 10 },

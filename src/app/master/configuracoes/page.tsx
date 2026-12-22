@@ -364,22 +364,27 @@ export default function MasterConfiguracoesPage() {
             onClick={async () => {
               setTestingAi(true);
               setAiTestMsg(null);
-              const res = await fetch("/api/master/settings", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  provider: ai.provider,
-                  model: ai.provider === "gemini" ? ai.gemini_model : ai.openai_model,
-                  secret: ai.provider === "gemini" ? ai.gemini_secret : ai.openai_secret,
-                }),
-              });
-              const result = await res.json();
-              setTestingAi(false);
-              setAi((prev) => ({
-                ...prev,
-                connection_status: result.connected ? "connected" : "disconnected",
-              }));
-              setAiTestMsg(result.message || "Teste finalizado.");
+              try {
+                const res = await fetch("/api/master/settings", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    provider: ai.provider,
+                    model: ai.provider === "gemini" ? ai.gemini_model : ai.openai_model,
+                    secret: ai.provider === "gemini" ? ai.gemini_secret : ai.openai_secret,
+                  }),
+                });
+                const result = await res.json();
+                setAi((prev) => ({
+                  ...prev,
+                  connection_status: result.connected ? "connected" : "disconnected",
+                }));
+                setAiTestMsg(result.message || "Teste finalizado.");
+              } catch {
+                setAiTestMsg("Erro de rede ou timeout ao testar conexão.");
+              } finally {
+                setTestingAi(false);
+              }
             }}
             className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
           >
