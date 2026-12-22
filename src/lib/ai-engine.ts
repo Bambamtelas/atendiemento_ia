@@ -150,7 +150,7 @@ ${agent?.restrictions ? `Restrições: ${agent.restrictions}` : ""}
   let tokensUsed = 0;
 
   if (provider === "gemini") {
-    const geminiModel = aiIntegration?.config?.gemini_model || "gemini-2.5-flash";
+    const geminiModel = aiIntegration?.config?.gemini_model || "gemini-3.5-flash-lite";
     if (!geminiKey) {
       return {
         reply:

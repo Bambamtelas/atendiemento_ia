@@ -21,7 +21,7 @@ export default function MasterConfiguracoesPage() {
   const [evo, setEvo] = useState({ base_url: "", secret: "", masked: "" });
   const [ai, setAi] = useState({
     provider: "gemini",
-    gemini_model: "gemini-2.5-flash",
+    gemini_model: "gemini-3.5-flash-lite",
     openai_model: "gpt-4o-mini",
     gemini_secret: "",
     openai_secret: "",
@@ -63,7 +63,7 @@ export default function MasterConfiguracoesPage() {
         if (aiInt) {
           setAi({
             provider: aiInt.config?.provider || "gemini",
-            gemini_model: aiInt.config?.gemini_model || "gemini-2.5-flash",
+            gemini_model: aiInt.config?.gemini_model || "gemini-3.5-flash-lite",
             openai_model: aiInt.config?.openai_model || aiInt.config?.default_model || "gpt-4o-mini",
             gemini_secret: "",
             openai_secret: "",
@@ -289,10 +289,11 @@ export default function MasterConfiguracoesPage() {
                 onChange={(e) => setAi({ ...ai, gemini_model: e.target.value })}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
               >
-                <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado)</option>
-                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Mais rápido)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recomendado)</option>
+                <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                <option value="gemini-3.0-flash">gemini-3.0-flash</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
                 <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
               </select>
             </div>
             <div>

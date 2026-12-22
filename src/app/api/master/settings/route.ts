@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
   if (provider === "gemini") {
     const apiKey =
       (typeof body.secret === "string" && body.secret.trim()) || savedSecrets.geminiKey;
-    const model = body.model || aiInt?.config?.gemini_model || "gemini-2.5-flash";
+    const model = body.model || aiInt?.config?.gemini_model || "gemini-3.5-flash-lite";
 
     if (!apiKey) {
       return NextResponse.json({
