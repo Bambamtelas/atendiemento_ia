@@ -20,7 +20,7 @@ export default function LandingPage() {
             <img
               src="/brand-logo.png"
               alt="Seu Atendimento Automático"
-              className="h-11 w-auto object-contain mix-blend-lighten"
+              className="h-16 w-auto object-contain mix-blend-lighten"
             />
             <span className="text-base font-bold tracking-tight text-white sm:text-lg">
               Seu Atendimento <span className="text-emerald-400">Automático</span>

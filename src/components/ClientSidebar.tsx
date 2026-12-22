@@ -47,7 +47,7 @@ export function ClientSidebar({ tenantName }: { tenantName: string }) {
             <img
               src="/brand-logo.png"
               alt="Seu Atendimento Automático"
-              className="h-10 w-auto shrink-0 object-contain mix-blend-lighten"
+              className="h-14 w-auto shrink-0 object-contain mix-blend-lighten"
             />
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-white">

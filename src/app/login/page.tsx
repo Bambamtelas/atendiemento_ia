@@ -53,7 +53,7 @@ export default function LoginPage() {
           <img
             src="/brand-logo.png"
             alt="Seu Atendimento Automático"
-            className="h-28 w-auto object-contain mix-blend-lighten"
+            className="h-40 w-auto object-contain mix-blend-lighten"
           />
         </Link>
 
