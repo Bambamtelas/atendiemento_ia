@@ -1,0 +1,7 @@
+DISPLAY_NAME=AtendeIA SaaS
+MAIN=package.json
+MEMORY=1024
+VERSION=recommended
+DESCRIPTION=SaaS de Atendimento Automático Humanizado com IA pelo WhatsApp
+START=npm run start
+BUILD=npm run build
