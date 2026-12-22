@@ -19,7 +19,18 @@ export default function MasterConfiguracoesPage() {
 
   const [mp, setMp] = useState({ environment: "sandbox", public_key: "", secret: "", masked: "" });
   const [evo, setEvo] = useState({ base_url: "", secret: "", masked: "" });
-  const [ai, setAi] = useState({ provider: "openai", default_model: "gpt-4o-mini", secret: "", masked: "" });
+  const [ai, setAi] = useState({
+    provider: "gemini",
+    gemini_model: "gemini-2.5-flash",
+    openai_model: "gpt-4o-mini",
+    gemini_secret: "",
+    openai_secret: "",
+    gemini_masked: "",
+    openai_masked: "",
+    connection_status: "disconnected",
+  });
+  const [testingAi, setTestingAi] = useState(false);
+  const [aiTestMsg, setAiTestMsg] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/master/settings")
@@ -51,10 +62,14 @@ export default function MasterConfiguracoesPage() {
         }
         if (aiInt) {
           setAi({
-            provider: aiInt.config?.provider || "openai",
-            default_model: aiInt.config?.default_model || "gpt-4o-mini",
-            secret: "",
-            masked: aiInt.masked_secret || "",
+            provider: aiInt.config?.provider || "gemini",
+            gemini_model: aiInt.config?.gemini_model || "gemini-2.5-flash",
+            openai_model: aiInt.config?.openai_model || aiInt.config?.default_model || "gpt-4o-mini",
+            gemini_secret: "",
+            openai_secret: "",
+            gemini_masked: aiInt.gemini_masked_secret || "",
+            openai_masked: aiInt.openai_masked_secret || "",
+            connection_status: aiInt.last_test_status || "disconnected",
           });
         }
         setLoading(false);
@@ -229,37 +244,145 @@ export default function MasterConfiguracoesPage() {
       </div>
 
       {/* AI Provider */}
-      <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-        <h2 className="text-base font-bold text-white">Provedor de Inteligência Artificial</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="text"
-            value={ai.default_model}
-            onChange={(e) => setAi({ ...ai, default_model: e.target.value })}
-            placeholder="gpt-4o-mini"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
-          <input
-            type="password"
-            value={ai.secret}
-            onChange={(e) => setAi({ ...ai, secret: e.target.value })}
-            placeholder={ai.masked ? `Salvo: ${ai.masked}` : "OpenAI API Key"}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
+      <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-white">Provedor de Inteligência Artificial</h2>
+            <p className="text-xs text-slate-400">
+              Escolha entre Google Gemini (nível gratuito) ou OpenAI. As chaves são mantidas independentes.
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+              ai.connection_status === "connected"
+                ? "bg-emerald-500/15 text-emerald-300"
+                : "bg-slate-800 text-slate-400"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                ai.connection_status === "connected" ? "bg-emerald-400" : "bg-slate-500"
+              }`}
+            />
+            {ai.connection_status === "connected" ? "Conectado" : "Desconectado"}
+          </span>
         </div>
-        <button
-          onClick={() =>
-            saveIntegration("ai_provider", {
-              environment: "production",
-              is_enabled: true,
-              config: { provider: ai.provider, default_model: ai.default_model },
-              secret: ai.secret,
-            })
-          }
-          className="rounded-xl bg-indigo-500 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-400"
-        >
-          Salvar Provedor de IA
-        </button>
+
+        <div>
+          <label className="mb-1 block text-xs text-slate-400">Provedor ativo</label>
+          <select
+            value={ai.provider}
+            onChange={(e) => setAi({ ...ai, provider: e.target.value })}
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white sm:w-72"
+          >
+            <option value="gemini">Google Gemini (Principal)</option>
+            <option value="openai">OpenAI (Alternativa)</option>
+          </select>
+        </div>
+
+        {ai.provider === "gemini" ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-slate-400">Modelo Gemini (Gratuito)</label>
+              <select
+                value={ai.gemini_model}
+                onChange={(e) => setAi({ ...ai, gemini_model: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              >
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-slate-400">Gemini API Key</label>
+              <input
+                type="password"
+                value={ai.gemini_secret}
+                onChange={(e) => setAi({ ...ai, gemini_secret: e.target.value })}
+                placeholder={ai.gemini_masked ? `Salva: ${ai.gemini_masked}` : "Cole sua Gemini API Key"}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-slate-400">Modelo OpenAI</label>
+              <input
+                type="text"
+                value={ai.openai_model}
+                onChange={(e) => setAi({ ...ai, openai_model: e.target.value })}
+                placeholder="gpt-4o-mini"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-slate-400">OpenAI API Key</label>
+              <input
+                type="password"
+                value={ai.openai_secret}
+                onChange={(e) => setAi({ ...ai, openai_secret: e.target.value })}
+                placeholder={ai.openai_masked ? `Salva: ${ai.openai_masked}` : "sk-..."}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              />
+            </div>
+          </div>
+        )}
+
+        {aiTestMsg && (
+          <div className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200">
+            {aiTestMsg}
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() =>
+              saveIntegration("ai_provider", {
+                environment: "production",
+                is_enabled: true,
+                config: {
+                  provider: ai.provider,
+                  gemini_model: ai.gemini_model,
+                  openai_model: ai.openai_model,
+                },
+                gemini_secret: ai.gemini_secret,
+                openai_secret: ai.openai_secret,
+              })
+            }
+            className="rounded-xl bg-indigo-500 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-400"
+          >
+            Salvar configuração
+          </button>
+
+          <button
+            type="button"
+            disabled={testingAi}
+            onClick={async () => {
+              setTestingAi(true);
+              setAiTestMsg(null);
+              const res = await fetch("/api/master/settings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  provider: ai.provider,
+                  model: ai.provider === "gemini" ? ai.gemini_model : ai.openai_model,
+                  secret: ai.provider === "gemini" ? ai.gemini_secret : ai.openai_secret,
+                }),
+              });
+              const result = await res.json();
+              setTestingAi(false);
+              setAi((prev) => ({
+                ...prev,
+                connection_status: result.connected ? "connected" : "disconnected",
+              }));
+              setAiTestMsg(result.message || "Teste finalizado.");
+            }}
+            className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            {testingAi ? "Testando..." : "Testar conexão"}
+          </button>
+        </div>
       </div>
     </div>
   );

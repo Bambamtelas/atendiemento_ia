@@ -14,6 +14,32 @@ export interface GenerateAIReplyResult {
   responseTimeMs: number;
 }
 
+export function parseAISecrets(encryptedSecrets: string | null | undefined): {
+  geminiKey: string;
+  openaiKey: string;
+} {
+  const decrypted = decryptSecret(encryptedSecrets);
+  if (!decrypted) {
+    return {
+      geminiKey: process.env.GEMINI_API_KEY || "",
+      openaiKey: process.env.OPENAI_API_KEY || "",
+    };
+  }
+  try {
+    const parsed = JSON.parse(decrypted);
+    return {
+      geminiKey: parsed.gemini_key || process.env.GEMINI_API_KEY || "",
+      openaiKey: parsed.openai_key || process.env.OPENAI_API_KEY || "",
+    };
+  } catch {
+    // Backward compatibility: plain OpenAI key stored previously
+    return {
+      geminiKey: process.env.GEMINI_API_KEY || "",
+      openaiKey: decrypted || process.env.OPENAI_API_KEY || "",
+    };
+  }
+}
+
 export async function generateHumanizedAIReply({
   tenantId,
   conversationId,
@@ -105,66 +131,140 @@ BASE DE CONHECIMENTO / FAQ:
 ${(kb ?? []).map((k) => `[${k.category}] ${k.title}: ${k.content}`).join("\n") || "Nenhuma informação adicional."}
 
 REGRAS OBRIGATÓRIAS:
-1. Nunca use menus numéricos robóticos ("Digite 1 para..."). Converse de forma natural e humanizada.
-2. Não invente preços, serviços ou informações que não estejam cadastradas acima.
-3. Nunca finja ser uma pessoa humana real se perguntado diretamente.
-4. Use emojis moderadamente.
-5. Se o cliente pedir para falar com um humano, fizer uma reclamação grave, ou exigir autorização que você não tem, responda acolhendo e inclua exatamente a tag [TRANSFERIR_HUMANO] no final da sua resposta.
+1. Responda sempre em português brasileiro de forma natural e humanizada.
+2. Nunca use menus numéricos robóticos ("Digite 1 para...").
+3. Não invente preços, serviços ou informações que não estejam cadastradas acima.
+4. Nunca finja ser uma pessoa humana real se perguntado diretamente.
+5. Use emojis moderadamente.
+6. Se o cliente pedir para falar com um humano, fizer uma reclamação grave, ou exigir autorização que você não tem, responda acolhendo e inclua exatamente a tag [TRANSFERIR_HUMANO] no final da sua resposta.
 ${agent?.rules ? `Regras extras: ${agent.rules}` : ""}
 ${agent?.restrictions ? `Restrições: ${agent.restrictions}` : ""}
 `.trim();
 
-  const apiKey =
-    decryptSecret(aiIntegration?.encrypted_secrets) || process.env.OPENAI_API_KEY || "";
-  const model = aiIntegration?.config?.default_model || "gpt-4o-mini";
+  const provider = aiIntegration?.config?.provider || "gemini";
+  const { geminiKey, openaiKey } = parseAISecrets(aiIntegration?.encrypted_secrets);
+  const temperature = Number(aiIntegration?.config?.temperature ?? 0.7);
+  const maxTokens = Number(aiIntegration?.config?.max_tokens ?? 600);
 
-  if (!apiKey) {
-    return {
-      reply:
-        "Olá! O provedor de IA ainda não foi configurado pelo administrador da plataforma. Por favor, aguarde ou entre em contato com o suporte.",
-      handoffRequested: false,
-      tokensUsed: 0,
-      responseTimeMs: Date.now() - start,
-    };
+  let replyText = "";
+  let tokensUsed = 0;
+
+  if (provider === "gemini") {
+    const geminiModel = aiIntegration?.config?.gemini_model || "gemini-2.5-flash";
+    if (!geminiKey) {
+      return {
+        reply:
+          "Olá! A chave da API do Google Gemini ainda não foi configurada pelo administrador da plataforma.",
+        handoffRequested: false,
+        tokensUsed: 0,
+        responseTimeMs: Date.now() - start,
+      };
+    }
+
+    const contents = [
+      ...historyMessages.map((m) => ({
+        role: m.sender_type === "client" ? "user" : "model",
+        parts: [{ text: m.content }],
+      })),
+      { role: "user", parts: [{ text: incomingMessage }] },
+    ];
+
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: {
+            temperature,
+            maxOutputTokens: maxTokens,
+          },
+        }),
+      }
+    );
+
+    if (geminiRes.status === 429) {
+      return {
+        reply:
+          "O limite gratuito da API do Google Gemini foi atingido no momento. Tente novamente em instantes ou solicite atendimento humano.",
+        handoffRequested: true,
+        tokensUsed: 0,
+        responseTimeMs: Date.now() - start,
+      };
+    }
+
+    if (!geminiRes.ok) {
+      console.error("Gemini API error status:", geminiRes.status);
+      return {
+        reply:
+          "Desculpe, tive uma instabilidade momentânea. Um atendente humano irá continuar com você em breve.",
+        handoffRequested: true,
+        tokensUsed: 0,
+        responseTimeMs: Date.now() - start,
+      };
+    }
+
+    const json = await geminiRes.json();
+    replyText =
+      json.candidates?.[0]?.content?.parts?.[0]?.text || "Olá! Como posso ajudar?";
+    tokensUsed = json.usageMetadata?.totalTokenCount || 0;
+  } else {
+    const openaiModel =
+      aiIntegration?.config?.openai_model ||
+      aiIntegration?.config?.default_model ||
+      "gpt-4o-mini";
+
+    if (!openaiKey) {
+      return {
+        reply:
+          "Olá! A chave da API da OpenAI ainda não foi configurada pelo administrador da plataforma.",
+        handoffRequested: false,
+        tokensUsed: 0,
+        responseTimeMs: Date.now() - start,
+      };
+    }
+
+    const chatMessages = [
+      { role: "system", content: systemPrompt },
+      ...historyMessages.map((m) => ({
+        role: m.sender_type === "client" ? "user" : "assistant",
+        content: m.content,
+      })),
+      { role: "user", content: incomingMessage },
+    ];
+
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${openaiKey}`,
+      },
+      body: JSON.stringify({
+        model: openaiModel,
+        messages: chatMessages,
+        temperature,
+        max_tokens: maxTokens,
+      }),
+    });
+
+    if (!response.ok) {
+      console.error("OpenAI API error status:", response.status);
+      return {
+        reply:
+          "Desculpe, tive uma instabilidade momentânea. Um atendente humano irá continuar com você em breve.",
+        handoffRequested: true,
+        tokensUsed: 0,
+        responseTimeMs: Date.now() - start,
+      };
+    }
+
+    const json = await response.json();
+    replyText = json.choices?.[0]?.message?.content || "Olá! Como posso ajudar?";
+    tokensUsed = json.usage?.total_tokens || 0;
   }
 
-  const chatMessages = [
-    { role: "system", content: systemPrompt },
-    ...historyMessages.map((m) => ({
-      role: m.sender_type === "client" ? "user" : "assistant",
-      content: m.content,
-    })),
-    { role: "user", content: incomingMessage },
-  ];
-
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: chatMessages,
-      temperature: Number(aiIntegration?.config?.temperature ?? 0.7),
-      max_tokens: Number(aiIntegration?.config?.max_tokens ?? 600),
-    }),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    console.error("AI Provider Error:", errText);
-    return {
-      reply: "Desculpe, tive uma instabilidade momentânea. Um atendente humano irá continuar com você em breve.",
-      handoffRequested: true,
-      tokensUsed: 0,
-      responseTimeMs: Date.now() - start,
-    };
-  }
-
-  const json = await response.json();
-  let replyText: string = json.choices?.[0]?.message?.content || "Olá! Como posso ajudar?";
-  const tokensUsed: number = json.usage?.total_tokens || 0;
   const handoffRequested = replyText.includes("[TRANSFERIR_HUMANO]");
   replyText = replyText.replace(/\[TRANSFERIR_HUMANO\]/g, "").trim();
 
@@ -172,7 +272,7 @@ ${agent?.restrictions ? `Restrições: ${agent.restrictions}` : ""}
     tenant_id: tenantId,
     event_type: "ai_reply",
     tokens_used: tokensUsed,
-    metadata: { model },
+    metadata: { provider },
   });
 
   return {
