@@ -61,20 +61,20 @@ export default function CadastroPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-950 px-4 py-12 text-slate-100 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col justify-center bg-gradient-to-br from-sky-50 via-white to-emerald-50 px-4 py-12 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md">
         <Link href="/" className="mb-6 flex items-center justify-center">
           <img
             src="/brand-logo.png"
             alt="Seu Atendimento Automático"
-            className="h-40 w-auto object-contain mix-blend-lighten"
+            className="h-40 w-auto object-contain"
           />
         </Link>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl sm:p-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
           <div className="mb-6 text-center">
-            <h1 className="text-2xl font-bold text-white">Começar Teste Grátis de 12h</h1>
-            <p className="mt-1.5 text-sm text-slate-400">
+            <h1 className="text-2xl font-bold text-slate-900">Começar Teste Grátis de 12h</h1>
+            <p className="mt-1.5 text-sm text-slate-500">
               Preencha os dados abaixo para liberar seu painel imediatamente.
             </p>
           </div>
