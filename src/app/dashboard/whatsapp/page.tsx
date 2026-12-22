@@ -22,6 +22,23 @@ export default function WhatsAppPage() {
     loadInstance();
   }, []);
 
+  // Auto-poll Evolution API status every 3s while connecting so QR Code closes automatically
+  useEffect(() => {
+    if (instance?.status !== "connecting") return;
+    const interval = setInterval(async () => {
+      const res = await fetch("/api/whatsapp/instance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "status" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.status === "connected") {
+        await loadInstance();
+      }
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [instance?.status]);
+
   async function runAction(action: string, extra?: Record<string, string>) {
     setActionLoading(true);
     setError(null);
@@ -76,7 +93,11 @@ export default function WhatsAppPage() {
             <p className="mt-1 flex items-center gap-2 text-lg font-bold text-white">
               <span
                 className={`h-3 w-3 rounded-full ${
-                  isConnected ? "bg-emerald-400" : "bg-amber-400"
+                  isConnected
+                    ? "animate-pulse bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                    : instance?.status === "connecting"
+                      ? "animate-pulse bg-amber-400"
+                      : "bg-red-500"
                 }`}
               />
               {isConnected
@@ -84,6 +105,10 @@ export default function WhatsAppPage() {
                 : instance?.status === "connecting"
                   ? "Aguardando leitura do QR Code"
                   : "Desconectado"}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-400">
+              Bolinha <span className="font-semibold text-emerald-400">verde piscando</span> = Conectado • Bolinha{" "}
+              <span className="font-semibold text-red-400">vermelha</span> = Desconectado
             </p>
           </div>
 
