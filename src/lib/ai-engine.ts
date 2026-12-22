@@ -174,21 +174,26 @@ ${agent?.restrictions ? `Restrições: ${agent.restrictions}` : ""}
       { role: "user", parts: [{ text: incomingMessage }] },
     ];
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: {
-            temperature,
-            maxOutputTokens: maxTokens,
-          },
-        }),
-      }
-    );
+    const callGemini = async (outputTokens: number) => {
+      return fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: {
+              temperature,
+              maxOutputTokens: outputTokens,
+            },
+          }),
+        }
+      );
+    };
+
+    let geminiRes = await callGemini(maxTokens);
 
     if (geminiRes.status === 429) {
       return {
@@ -204,16 +209,39 @@ ${agent?.restrictions ? `Restrições: ${agent.restrictions}` : ""}
       console.error("Gemini API error status:", geminiRes.status);
       return {
         reply:
-          "Desculpe, tive uma instabilidade momentânea. Um atendente humano irá continuar com você em breve.",
-        handoffRequested: true,
+          "Desculpe, tivemos uma dificuldade para processar sua mensagem. Poderia tentar novamente daqui a pouquinho? 😊",
+        handoffRequested: false,
         tokensUsed: 0,
         responseTimeMs: Date.now() - start,
       };
     }
 
-    const json = await geminiRes.json();
+    let json = await geminiRes.json();
+    let candidate = json.candidates?.[0];
+
+    if (candidate?.finishReason === "MAX_TOKENS") {
+      console.warn("Gemini response truncated by MAX_TOKENS, retrying with 4096 tokens...");
+      geminiRes = await callGemini(4096);
+      if (geminiRes.ok) {
+        json = await geminiRes.json();
+        candidate = json.candidates?.[0];
+      }
+    }
+
+    if (!candidate || candidate.finishReason === "MAX_TOKENS") {
+      console.error("Gemini failed to produce a complete response:", candidate?.finishReason);
+      return {
+        reply:
+          "Desculpe, tivemos uma dificuldade para processar sua mensagem. Poderia tentar novamente daqui a pouquinho? 😊",
+        handoffRequested: false,
+        tokensUsed: 0,
+        responseTimeMs: Date.now() - start,
+      };
+    }
+
     replyText =
-      json.candidates?.[0]?.content?.parts?.[0]?.text || "Olá! Como posso ajudar?";
+      candidate?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") ||
+      "Desculpe, tivemos uma dificuldade para processar sua mensagem. Poderia tentar novamente daqui a pouquinho? 😊";
     tokensUsed = json.usageMetadata?.totalTokenCount || 0;
   } else {
     const openaiModel =
