@@ -9,6 +9,7 @@ import {
   Store,
   Zap,
 } from "lucide-react";
+import { LandingDemoSimulator } from "@/components/LandingDemoSimulator";
 
 export default function LandingPage() {
   return (
@@ -94,6 +95,9 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Live Demo Simulator */}
+      <LandingDemoSimulator />
 
       {/* Features */}
       <section className="border-t border-slate-800/80 bg-slate-900/40 px-4 py-20 sm:px-6 lg:px-8">
