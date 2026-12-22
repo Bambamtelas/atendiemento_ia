@@ -44,14 +44,16 @@ export function ClientSidebar({ tenantName }: { tenantName: string }) {
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900/70 lg:flex">
         <div className="border-b border-slate-800 p-5">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-slate-950">
-              <Bot className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Seu Atendimento Automático"
+              className="h-10 w-auto shrink-0 object-contain"
+            />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-white">
-                Atende<span className="text-emerald-400">IA</span>
+              <p className="truncate text-xs font-bold text-white">
+                Seu Atendimento <span className="text-emerald-400">Automático</span>
               </p>
-              <p className="truncate text-xs text-slate-400">{tenantName}</p>
+              <p className="truncate text-[11px] text-slate-400">{tenantName}</p>
             </div>
           </Link>
         </div>
