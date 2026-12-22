@@ -63,13 +63,12 @@ export default function CadastroPage() {
   return (
     <div className="flex min-h-screen flex-col justify-center bg-slate-950 px-4 py-12 text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-6 flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-slate-950">
-            <Bot className="h-6 w-6" />
-          </div>
-          <span className="text-2xl font-bold text-white">
-            Atende<span className="text-emerald-400">IA</span>
-          </span>
+        <Link href="/" className="mb-6 flex items-center justify-center">
+          <img
+            src="/logo.png"
+            alt="Seu Atendimento Automático"
+            className="h-28 w-auto object-contain"
+          />
         </Link>
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl sm:p-8">
