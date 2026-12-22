@@ -70,7 +70,7 @@ export async function generateHumanizedAIReply({
       .eq("is_current", true)
       .maybeSingle(),
     admin.from("services").select("name, description, price, duration_minutes").eq("tenant_id", tenantId).eq("is_active", true),
-    admin.from("products").select("name, description, price").eq("tenant_id", tenantId).eq("is_active", true),
+    admin.from("products").select("name, description, price, stock_quantity, unlimited_stock").eq("tenant_id", tenantId).eq("is_active", true),
     admin.from("knowledge_base").select("category, title, content").eq("tenant_id", tenantId).eq("is_active", true),
     admin.from("platform_integrations").select("*").eq("provider", "ai_provider").maybeSingle(),
   ]);
@@ -125,7 +125,16 @@ SERVIÇOS DISPONÍVEIS:
 ${(services ?? []).map((s) => `- ${s.name}${s.price ? ` (R$ ${s.price})` : ""}: ${s.description || ""}`).join("\n") || "Nenhum cadastrado."}
 
 PRODUTOS DISPONÍVEIS:
-${(products ?? []).map((p) => `- ${p.name}${p.price ? ` (R$ ${p.price})` : ""}: ${p.description || ""}`).join("\n") || "Nenhum cadastrado."}
+${(products ?? []).map((p) => {
+  const stockInfo = p.unlimited_stock !== false
+    ? "Disponível (estoque infinito)"
+    : p.stock_quantity !== null && p.stock_quantity !== undefined
+      ? p.stock_quantity > 0
+        ? `Em estoque: ${p.stock_quantity} un.`
+        : "Sem estoque no momento"
+      : "Disponível";
+  return `- ${p.name}${p.price ? ` (R$ ${p.price})` : ""} [${stockInfo}]: ${p.description || ""}`;
+}).join("\n") || "Nenhum cadastrado."}
 
 BASE DE CONHECIMENTO / FAQ:
 ${(kb ?? []).map((k) => `[${k.category}] ${k.title}: ${k.content}`).join("\n") || "Nenhuma informação adicional."}

@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (body.type === "product") {
+    const unlimitedStock = body.unlimited_stock !== false;
     const { data, error } = await admin
       .from("products")
       .insert({
@@ -58,6 +59,10 @@ export async function POST(req: NextRequest) {
         name: body.name,
         description: body.description,
         price: body.price ? Number(body.price) : null,
+        unlimited_stock: unlimitedStock,
+        stock_quantity: !unlimitedStock && body.stock_quantity !== "" && body.stock_quantity !== undefined
+          ? Number(body.stock_quantity)
+          : null,
       })
       .select()
       .single();

@@ -9,7 +9,14 @@ export default function ConhecimentoPage() {
   const [knowledge, setKnowledge] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"faq" | "service" | "product">("faq");
-  const [form, setForm] = useState({ title: "", content: "", price: "", category: "faq" });
+  const [form, setForm] = useState({
+    title: "",
+    content: "",
+    price: "",
+    category: "faq",
+    stock_quantity: "",
+    unlimited_stock: true,
+  });
   const [saving, setSaving] = useState(false);
 
   async function loadData() {
@@ -39,9 +46,18 @@ export default function ConhecimentoPage() {
         content: form.content,
         price: form.price,
         category: form.category,
+        stock_quantity: form.stock_quantity,
+        unlimited_stock: form.unlimited_stock,
       }),
     });
-    setForm({ title: "", content: "", price: "", category: "faq" });
+    setForm({
+      title: "",
+      content: "",
+      price: "",
+      category: "faq",
+      stock_quantity: "",
+      unlimited_stock: true,
+    });
     setSaving(false);
     loadData();
   }
@@ -119,6 +135,29 @@ export default function ConhecimentoPage() {
             />
           )}
         </div>
+        {tab === "product" && (
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={form.unlimited_stock}
+                onChange={(e) => setForm({ ...form, unlimited_stock: e.target.checked })}
+                className="h-4 w-4 rounded border-slate-700 bg-slate-950 text-emerald-500"
+              />
+              Estoque infinito (sempre disponível)
+            </label>
+            {!form.unlimited_stock && (
+              <input
+                type="number"
+                min="0"
+                value={form.stock_quantity}
+                onChange={(e) => setForm({ ...form, stock_quantity: e.target.value })}
+                placeholder="Quantidade em estoque (ex: 10)"
+                className="w-56 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
+              />
+            )}
+          </div>
+        )}
         <textarea
           rows={2}
           required
@@ -154,6 +193,13 @@ export default function ConhecimentoPage() {
                       R$ {Number(item.price).toFixed(2).replace(".", ",")}
                     </span>
                   ) : null}
+                  {tab === "product" && (
+                    <span className="ml-2 rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                      {item.unlimited_stock !== false
+                        ? "Estoque: ∞"
+                        : `Estoque: ${item.stock_quantity ?? 0}`}
+                    </span>
+                  )}
                 </h3>
                 <p className="mt-1 text-xs text-slate-300">{item.content || item.description}</p>
               </div>
