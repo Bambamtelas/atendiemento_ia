@@ -143,9 +143,10 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (tenantError || !tenant) {
+      console.error("Tenant insert error:", tenantError);
       await admin.auth.admin.deleteUser(userId);
       return NextResponse.json(
-        { error: "Erro ao criar estabelecimento." },
+        { error: `Erro ao criar estabelecimento: ${tenantError?.message || "desconhecido"}` },
         { status: 500 }
       );
     }
