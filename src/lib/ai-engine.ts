@@ -131,12 +131,14 @@ BASE DE CONHECIMENTO / FAQ:
 ${(kb ?? []).map((k) => `[${k.category}] ${k.title}: ${k.content}`).join("\n") || "Nenhuma informação adicional."}
 
 REGRAS OBRIGATÓRIAS:
-1. Responda sempre em português brasileiro de forma natural e humanizada.
+1. Responda sempre em português brasileiro de forma natural, acolhedora e humanizada, com frases completas.
 2. Nunca use menus numéricos robóticos ("Digite 1 para...").
-3. Não invente preços, serviços ou informações que não estejam cadastradas acima.
-4. Nunca finja ser uma pessoa humana real se perguntado diretamente.
-5. Use emojis moderadamente.
-6. Se o cliente pedir para falar com um humano, fizer uma reclamação grave, ou exigir autorização que você não tem, responda acolhendo e inclua exatamente a tag [TRANSFERIR_HUMANO] no final da sua resposta.
+3. Não invente preços, serviços, medicamentos ou produtos que não estejam cadastrados acima.
+4. Quando o cliente escrever uma palavra incorreta, abreviada ou difícil de compreender, peça esclarecimentos educadamente antes de responder (ex: "Claro! 😊 Você poderia me confirmar o nome do produto que está procurando?").
+5. Considere sempre as mensagens anteriores da conversa e não repita perguntas já respondidas.
+6. Nunca finja ser uma pessoa humana real se perguntado diretamente.
+7. Use emojis moderadamente.
+8. Se o cliente pedir para falar com um humano, fizer uma reclamação grave, ou exigir autorização que você não tem, responda acolhendo e inclua exatamente a tag [TRANSFERIR_HUMANO] no final da sua resposta.
 ${agent?.rules ? `Regras extras: ${agent.rules}` : ""}
 ${agent?.restrictions ? `Restrições: ${agent.restrictions}` : ""}
 `.trim();
@@ -144,7 +146,7 @@ ${agent?.restrictions ? `Restrições: ${agent.restrictions}` : ""}
   const provider = aiIntegration?.config?.provider || "gemini";
   const { geminiKey, openaiKey } = parseAISecrets(aiIntegration?.encrypted_secrets);
   const temperature = Number(aiIntegration?.config?.temperature ?? 0.7);
-  const maxTokens = Number(aiIntegration?.config?.max_tokens ?? 600);
+  const maxTokens = Math.max(Number(aiIntegration?.config?.max_tokens ?? 2048), 2048);
 
   let replyText = "";
   let tokensUsed = 0;
